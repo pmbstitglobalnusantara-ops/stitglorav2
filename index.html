@@ -454,17 +454,30 @@
       }
     };
 
-    async function apiCall(payload) {
-      if (!GAS_URL || GAS_URL.indexOf("https://script.google.com/macros/s/AKfycbwSCj9Z_2E6vXZ46os1tfSLQvuHhdhRPCtXOH2p424ayhG1AF9_r8_swnYDi2e8SQXOww/exec") !== -1) {
+   async function apiCall(payload) {
+      if (!GAS_URL || GAS_URL.indexOf("TEMPEL_URL") !== -1) {
         return { status: "error", message: "URL Google Apps Script belum diisi pada konfigurasi GAS_URL di index.html." };
       }
       try {
-        const res = await fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        return await res.json();
+        // Gunakan POST hanya untuk upload file besar; aksi lain gunakan GET agar bebas blokir redirect CORS
+        const isLargePayload = payload.action === "uploadFile" || payload.action === "bulkSaveRecords";
+        if (!isLargePayload) {
+          const url = new URL(GAS_URL);
+          Object.keys(payload).forEach(key => {
+            const val = typeof payload[key] === "object" ? JSON.stringify(payload[key]) : payload[key];
+            url.searchParams.append(key, val);
+          });
+          const res = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+          return await res.json();
+        } else {
+          const res = await fetch(GAS_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
       } catch (err) {
         return { status: "error", message: "Gagal terhubung ke server: " + err.message };
       }
