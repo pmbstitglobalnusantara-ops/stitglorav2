@@ -455,7 +455,7 @@
     };
 
     async function apiCall(payload) {
-      if (!GAS_URL || GAS_URL.indexOf("TEMPEL_URL") !== -1) {
+      if (!GAS_URL || GAS_URL.indexOf("https://script.google.com/macros/s/AKfycbwSCj9Z_2E6vXZ46os1tfSLQvuHhdhRPCtXOH2p424ayhG1AF9_r8_swnYDi2e8SQXOww/exec") !== -1) {
         return { status: "error", message: "URL Google Apps Script belum diisi pada konfigurasi GAS_URL di index.html." };
       }
       try {
